@@ -2,7 +2,7 @@ import argparse
 import csv
 import json
 
-from score import evaluate
+from code.score import evaluate
 
 def read_reviews(path):
     # IMDb files have one JSON object per line (JSONL).

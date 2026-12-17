@@ -16,7 +16,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 
 sys.path.insert(0, ".")
-import score as scoring
+import code.score as scoring
 
 PAD, UNK = 0, 1
 TOKEN_RE = re.compile(r"[a-z']+")

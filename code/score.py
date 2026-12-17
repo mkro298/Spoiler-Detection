@@ -1,3 +1,7 @@
+import argparse
+import json
+
+
 def to_label(value, where):
     if isinstance(value, bool):
         return int(value)
@@ -95,7 +99,31 @@ def evaluate(system_outputs, gold_answers, threshold=0.5):
 
 
 def main():
-    return
+    parser = argparse.ArgumentParser(
+        description="Evaluate JSONL prediction rows containing score and is_spoiler fields."
+    )
+    parser.add_argument("--predictions", required=True,
+                        help="JSONL predictions file with score and is_spoiler fields")
+    parser.add_argument("--threshold", type=float, default=0.5,
+                        help="probability threshold used for precision, recall, and F1")
+    args = parser.parse_args()
+
+    scores, gold = [], []
+    with open(args.predictions, encoding="utf-8") as source:
+        for line_number, line in enumerate(source, start=1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            try:
+                scores.append(row["score"])
+                gold.append(row["is_spoiler"])
+            except KeyError as error:
+                raise ValueError(
+                    f"{args.predictions}:{line_number} is missing required field {error.args[0]!r}"
+                ) from error
+
+    metrics = evaluate(scores, gold, threshold=args.threshold)
+    print(json.dumps(metrics, indent=2))
 
 
 if __name__ == "__main__":
